@@ -17,6 +17,7 @@ __pycache__/
 *.pt
 *.pth
 *.ckpt
+!models/transfer_learning/resnet50_weights.pth
 
 # Local editor and OS files.
 .vscode/
