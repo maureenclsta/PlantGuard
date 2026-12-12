@@ -11,3 +11,7 @@ streamlit
 requests
 mistune
 reportlab
+fastapi
+uvicorn[standard]
+python-multipart
+opencv-python

@@ -25,3 +25,23 @@ __pycache__/
 Thumbs.db
 Desktop.ini
 
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment variables
+.env
+.env.*
+
+# Dataset
+Ranveer_Realistic_dataset_2000_1126/
+
+# Temporary files
+*.log
+.DS_Store
+
+# Experiment results
+results/*
+!results/gradcam_validation/
+results/gradcam_validation/*
+!results/gradcam_validation/summary.csv
