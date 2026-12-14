@@ -76,12 +76,66 @@ streamlit run frontend\app.py
 
 Mock mode is clearly labelled and simulates the interface only. For backend integration, set `PLANTGUARD_MOCK_MODE=false` and `PLANTGUARD_API_BASE_URL` to the FastAPI server. The contract is documented in [docs/api_contract.md](docs/api_contract.md). Maureen's frontend does not implement or modify `backend/`.
 
+## Backend (FastAPI)
+
+The backend provides the prediction API used by the PlantGuard frontend. It loads the trained ResNet50 model, processes uploaded plant images, generates disease predictions, and produces Grad-CAM visualizations to help explain the model's predictions.
+
+Ensure the trained model weights and class mapping are available before starting the backend.
+
+Run the API from the project root:
+
+```bat
+uvicorn backend.main:app --reload
+```
+
+The backend will be available at:
+
+- API base URL: `http://127.0.0.1:8000`
+- Interactive API documentation: `http://127.0.0.1:8000/docs`
+- Health check: `http://127.0.0.1:8000/health`
+
+### Prediction endpoint
+
+The main endpoint is:
+
+```text
+POST /predict
+```
+
+It accepts an image file (`JPG`, `JPEG`, or `PNG`) through multipart form data and returns:
+
+- `predicted_class`: predicted plant-condition label.
+- `confidence`: model confidence score.
+- `status`: predicted condition, either `Healthy` or `Diseased`.
+- `gradcam_available`: indicates whether Grad-CAM generation was successful.
+- `gradcam_image`: Grad-CAM visualization encoded as a Base64 data URI.
+
+You can test the endpoint by opening `/docs`, selecting `POST /predict`, uploading an image, and clicking **Execute**.
+
+Keep the backend running while using the frontend in backend integration mode.
+
 ## Tests
 
 Run the lightweight repository checks with:
 
 ```bat
 python -m unittest discover -s tests -v
+```
+
+## Running the Full Application
+
+To run PlantGuard AI with the actual prediction model, start both the FastAPI backend and Streamlit frontend in separate terminals.
+
+**Terminal 1 — Backend:**
+
+```bat
+uvicorn backend.main:app --reload
+```
+
+**Terminal 2 — Frontend:**
+
+```bat
+streamlit run frontend\app.py
 ```
 
 ## Report
