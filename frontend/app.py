@@ -16,44 +16,29 @@ import requests
 import streamlit as st
 from PIL import Image, UnidentifiedImageError
 
-# integrate backend
-import cv2
-import numpy as np
-
 ROOT = Path(__file__).resolve().parents[1]
 # Streamlit may start with `frontend/` as sys.path[0]; add the repo root so
 # reusable modules resolve regardless of the launch directory.
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from backend.services.prediction_service import get_predictor
-from backend.services.gradcam import generate_gradcam
-
 from src.plantguard.api_client import PredictionResponseError, parse_prediction_response
 
 ALLOWED_SUFFIXES = {"jpg", "jpeg", "png"}
 
-
-def load_config(path: Path, fallback: dict) -> dict:
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return fallback
-
-
-def decode_gradcam(value: str):
-    """Return a Pillow image from a data URI or encoded image; URLs load separately."""
-    try:
-        encoded = value.split(",", 1)[1] if value.startswith("data:") else value
-        return Image.open(io.BytesIO(base64.b64decode(encoded, validate=True))).convert("RGB")
-    except Exception:
-        return None
-
 @st.cache_resource
 def load_predictor():
+    from backend.services.prediction_service import get_predictor
+
     return get_predictor()
 
+
 def run_local_prediction(image):
+    import cv2
+    import numpy as np
+
+    from backend.services.gradcam import generate_gradcam
+
     predictor = load_predictor()
 
     result = generate_gradcam(predictor, image)
@@ -116,6 +101,21 @@ def run_local_prediction(image):
         "gradcam_available": True,
         "gradcam_image": f"data:image/png;base64,{encoded_image}"
     }
+
+def load_config(path: Path, fallback: dict) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return fallback
+
+
+def decode_gradcam(value: str):
+    """Return a Pillow image from a data URI or encoded image; URLs load separately."""
+    try:
+        encoded = value.split(",", 1)[1] if value.startswith("data:") else value
+        return Image.open(io.BytesIO(base64.b64decode(encoded, validate=True))).convert("RGB")
+    except Exception:
+        return None
 
 st.set_page_config(page_title="PlantGuard AI", page_icon="\U0001F33F", layout="wide")
 st.markdown(
