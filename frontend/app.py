@@ -16,11 +16,18 @@ import requests
 import streamlit as st
 from PIL import Image, UnidentifiedImageError
 
+# integrate backend
+import cv2
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[1]
 # Streamlit may start with `frontend/` as sys.path[0]; add the repo root so
 # reusable modules resolve regardless of the launch directory.
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+
+from backend.services.prediction_service import get_predictor
+from backend.services.gradcam import generate_gradcam
 
 from src.plantguard.api_client import PredictionResponseError, parse_prediction_response
 
@@ -42,6 +49,73 @@ def decode_gradcam(value: str):
     except Exception:
         return None
 
+@st.cache_resource
+def load_predictor():
+    return get_predictor()
+
+def run_local_prediction(image):
+    predictor = load_predictor()
+
+    result = generate_gradcam(predictor, image)
+
+    predicted_idx = result["predicted_idx"]
+    confidence = result["confidence"]
+
+    idx_to_class = predictor.idx_to_class
+
+    if isinstance(idx_to_class, dict):
+        predicted_class = idx_to_class.get(
+            predicted_idx,
+            idx_to_class.get(str(predicted_idx))
+        )
+    else:
+        predicted_class = idx_to_class[predicted_idx]
+
+    if predicted_class is None:
+        raise ValueError("Predicted class mapping not found.")
+
+    status = (
+        "Healthy"
+        if predicted_class.endswith("_healthy")
+        else "Diseased"
+    )
+
+    heatmap = np.array(
+        result["heatmap"].convert("L")
+    )
+
+    colored_heatmap = cv2.applyColorMap(
+        heatmap,
+        cv2.COLORMAP_JET
+    )
+
+    colored_heatmap = cv2.cvtColor(
+        colored_heatmap,
+        cv2.COLOR_BGR2RGB
+    )
+
+    colored_heatmap = Image.fromarray(colored_heatmap)
+
+    overlay = Image.blend(
+        result["input_image"].convert("RGB"),
+        colored_heatmap,
+        alpha=0.35
+    )
+
+    image_buffer = io.BytesIO()
+    overlay.save(image_buffer, format="PNG")
+
+    encoded_image = base64.b64encode(
+        image_buffer.getvalue()
+    ).decode("utf-8")
+
+    return {
+        "predicted_class": predicted_class,
+        "confidence": float(confidence),
+        "status": status,
+        "gradcam_available": True,
+        "gradcam_image": f"data:image/png;base64,{encoded_image}"
+    }
 
 st.set_page_config(page_title="PlantGuard AI", page_icon="\U0001F33F", layout="wide")
 st.markdown(
@@ -167,18 +241,15 @@ if analyze and upload is not None and image is not None:
                 "gradcam_available": False,
             })
         else:
-            http_response = requests.post(
-                f"{api_base}/predict",
-                files={"file": (upload.name, upload.getvalue(), upload.type or "application/octet-stream")},
-                timeout=90,
-            )
-            http_response.raise_for_status()
-            parsed = parse_prediction_response(http_response.json())
+            parsed = run_local_prediction(image)
+
         st.session_state["latest_prediction"] = parsed
         st.session_state["analyzed_upload"] = upload_fingerprint
+
     except (requests.RequestException, ValueError, PredictionResponseError) as exc:
         st.session_state.pop("latest_prediction", None)
         st.error(f"Could not analyze this image: {exc}")
+
     except Exception as exc:
         st.session_state.pop("latest_prediction", None)
         st.error(f"Unexpected prediction response or connection error: {exc}")
