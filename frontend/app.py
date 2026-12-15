@@ -95,10 +95,9 @@ confidence_config = load_config(ROOT / "frontend/confidence_config.json", {"thre
 st.markdown(
     """
     <div class="hero">
-      <div class="eyebrow">Plant health, made more approachable</div>
-      <h1>A clearer first look at your leaf.</h1>
-      <p>Upload a photo to explore a PlantGuard AI prediction across the labels verified in this project dataset.</p>
-      <span class="hero-pill">41 verified image labels &nbsp;·&nbsp; AI-assisted screening</span>
+    <div class="eyebrow">Plant Condition Detection From Leaf Images</div>
+    <h1>PLANTGUARD</h1>
+    <p>Upload a photo to explore a PlantGuard AI prediction across the labels verified in this project dataset.</p>
     </div>
     """,
     unsafe_allow_html=True,
