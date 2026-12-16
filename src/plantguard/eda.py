@@ -15,7 +15,7 @@ try:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-except ImportError:  # Pillow fallback lets EDA figures be built in minimal environments.
+except ImportError:
     plt = None
 
 

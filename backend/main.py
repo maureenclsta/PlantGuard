@@ -14,7 +14,7 @@ app = FastAPI(
     version="1.0.0"
 )
 
-MAX_IMAGE_SIZE = 10 * 1024 * 1024  # 10 MB
+MAX_IMAGE_SIZE = 10 * 1024 * 1024
 
 @app.get("/")
 def home():
@@ -127,7 +127,7 @@ async def predict(file: UploadFile = File(...)):
             f"data:image/png;base64,{encoded_image}"
         )
 
-        return { # respon API
+        return {
             "predicted_class": predicted_class,
             "confidence": float(confidence),
             "status": status,

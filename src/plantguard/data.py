@@ -16,7 +16,7 @@ from PIL import Image
 try:
     from torch.utils.data import DataLoader, Dataset, WeightedRandomSampler
     import torch
-except ImportError:  # Keep inspection utilities importable without PyTorch installed.
+except ImportError:
     torch = None
     DataLoader = WeightedRandomSampler = None
     Dataset = object

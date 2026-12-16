@@ -17,8 +17,6 @@ import streamlit as st
 from PIL import Image, UnidentifiedImageError
 
 ROOT = Path(__file__).resolve().parents[1]
-# Streamlit may start with `frontend/` as sys.path[0]; add the repo root so
-# reusable modules resolve regardless of the launch directory.
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 

@@ -8,7 +8,6 @@ from PIL import Image
 from torchvision import models, transforms
 
 
-# Project paths
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 MODEL_PATH = (
@@ -25,7 +24,6 @@ class PlantDiseasePredictor:
     def __init__(self, model_path=MODEL_PATH, mapping_path=CLASS_MAPPING_PATH):
         self.device = torch.device("cpu")
 
-        # Load class mapping
         with open(mapping_path, "r", encoding="utf-8") as f:
             mapping = json.load(f)
 
@@ -36,14 +34,12 @@ class PlantDiseasePredictor:
 
         num_classes = len(self.idx_to_class)
 
-        # Initialize ResNet50 architecture
         self.model = models.resnet50(weights=None)
         self.model.fc = nn.Linear(
             self.model.fc.in_features,
             num_classes
         )
 
-        # Load trained weights
         state_dict = torch.load(
             model_path,
             map_location=self.device,
@@ -54,7 +50,6 @@ class PlantDiseasePredictor:
         self.model.to(self.device)
         self.model.eval()
 
-        # Evaluation preprocessing
         self.transform = transforms.Compose([
             transforms.Resize(256),
             transforms.CenterCrop(224),

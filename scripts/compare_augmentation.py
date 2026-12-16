@@ -38,7 +38,6 @@ def main() -> None:
     output = ROOT / "results"
     pd.DataFrame(rows).to_csv(output / "augmentation_comparison.csv", index=False)
 
-    # Keep the project-wide result ledger explicit about validation vs test metrics.
     results_path = output / "experiment_results.csv"
     fields = ["experiment_name", "model", "augmentation", "hyperparameters", "accuracy",
               "macro_precision", "macro_recall", "macro_f1", "training_time_seconds",

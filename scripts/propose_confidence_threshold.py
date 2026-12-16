@@ -25,7 +25,7 @@ def infer_validation_predictions(device_name: str) -> list[dict]:
     from src.plantguard.data import ArchiveImageDataset, make_loader, make_transform
     from src.plantguard.models import BaselineCNN
 
-    run_name = "loq_no_aug"  # selected beforehand using validation macro F1
+    run_name = "loq_no_aug"
     checkpoint_path = ROOT / "results" / run_name / "best_checkpoint.pt"
     if not checkpoint_path.is_file():
         raise FileNotFoundError(f"Missing validation-selected checkpoint: {checkpoint_path}")

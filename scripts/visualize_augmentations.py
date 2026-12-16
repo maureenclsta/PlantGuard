@@ -38,7 +38,6 @@ def render(archive_path: Path, split_csv: Path, mapping_path: Path, output: Path
     train_data = ArchiveImageDataset(split_csv, archive_path, class_to_idx, transform=train_transform)
     eval_data = ArchiveImageDataset(split_csv, archive_path, class_to_idx, transform=eval_transform)
 
-    # Exercise the configured PyTorch DataLoader before rendering individual pairs.
     loader = make_loader(train_data, batch_size=4, training=True, num_workers=0)
     batch_images, batch_labels = next(iter(loader))
     print(f"PyTorch DataLoader batch: images={tuple(batch_images.shape)}, labels={tuple(batch_labels.shape)}")
